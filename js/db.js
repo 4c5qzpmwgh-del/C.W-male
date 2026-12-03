@@ -14,7 +14,7 @@ const CW_DB = (function(){
     SEEDED: 'cwmale_seeded_v1'
   };
 
-  const ADMIN_PASSWORD = 'cwmale2026'; // demo only — change before real use
+  const ADMIN_PASSWORD = 'Chuntest2026'; // change in js/db.js if needed
 
   function img(seed){ return `https://picsum.photos/seed/${seed}/900/1200`; }
 

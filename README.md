@@ -30,7 +30,7 @@
 ### 後台登入
 
 - 網址：`admin/login.html`
-- 示範密碼：`cwmale2026`（正式上線前請務必更換，位於 `js/db.js` 的 `ADMIN_PASSWORD`）
+- 密碼設定於 `js/db.js` 的 `ADMIN_PASSWORD`，如需更換可直接修改該常數
 
 ### 待替換項目
 
