@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商品 Shop | C.W male</title>
+<meta name="description" content="C.W male 全系列男裝商品：外套、襯衫、褲類、鞋款與配件。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500;1,600&family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header scrolled">
+  <a href="index.html" class="logo">
+    <span class="logo-cw">C.W</span>
+    <span class="logo-divider"></span>
+    <span class="logo-male">male</span>
+  </a>
+  <nav class="main-nav">
+    <a href="index.html" class="nav-link"><span class="flip-inner"><span class="front">Home</span><span class="back">首頁</span></span></a>
+    <a href="products.html" class="nav-link active"><span class="flip-inner"><span class="front">Shop</span><span class="back">商品</span></span></a>
+    <a href="daigou.html" class="nav-link"><span class="flip-inner"><span class="front">Sourcing</span><span class="back">代購</span></span></a>
+    <a href="story.html" class="nav-link"><span class="flip-inner"><span class="front">Story</span><span class="back">品牌故事</span></span></a>
+    <a href="contact.html" class="nav-link"><span class="flip-inner"><span class="front">Contact</span><span class="back">聯絡我們</span></span></a>
+  </nav>
+  <div class="nav-right">
+    <a href="admin/login.html" class="nav-admin-link">Admin</a>
+    <button class="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<nav class="mobile-nav">
+  <a href="index.html">首頁 Home</a>
+  <a href="products.html">商品 Shop</a>
+  <a href="daigou.html">代購 Sourcing</a>
+  <a href="story.html">品牌故事 Story</a>
+  <a href="contact.html">聯絡我們 Contact</a>
+  <a href="admin/login.html" style="color:#6b6b6b;font-size:13px;">後台管理 Admin</a>
+</nav>
+
+<section class="page-hero">
+  <span class="bg-word">Shop</span>
+  <div class="container">
+    <span class="eyebrow">Full Collection</span>
+    <h1>商品一覽</h1>
+    <p style="max-width:460px;">嚴選面料與版型，從正式到日常，打造衣櫃裡的核心單品。</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="product-filters" id="filterBar"></div>
+    <div class="grid grid-4" id="productGrid" data-reveal></div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom:18px;">
+          <span class="logo-cw">C.W</span>
+          <span class="logo-divider"></span>
+          <span class="logo-male">male</span>
+        </div>
+        <p style="max-width:260px;">簡約、沉穩、高端。C.W male 專注於男裝銷售與代購服務，傳遞當代男性的從容姿態。</p>
+      </div>
+      <div>
+        <h4>Navigate</h4>
+        <a href="index.html">首頁 Home</a>
+        <a href="products.html">商品 Shop</a>
+        <a href="daigou.html">代購 Sourcing</a>
+        <a href="story.html">品牌故事 Story</a>
+      </div>
+      <div>
+        <h4>Service</h4>
+        <a href="contact.html">聯絡我們</a>
+        <a href="daigou.html#wish">代購許願</a>
+        <a href="admin/login.html">後台管理</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>台北市信義區風格路 88 號</p>
+        <p>service@cwmale.com</p>
+        <p>+886 2-1234-5678</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 C.W male. All Rights Reserved.</span>
+      <span>Designed with quiet confidence.</span>
+    </div>
+  </div>
+</footer>
+
+<a class="line-fab" href="https://line.me/R/ti/p/@cwmale" target="_blank" rel="noopener" aria-label="加 LINE 好友">
+  <span class="pulse"></span>
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.74 2 10.3c0 3.57 2.74 6.6 6.6 7.86-.26.9-.94 3.2-.98 3.42 0 0-.02.17.1.24.12.07.26.02.26.02.34-.05 3.94-2.56 4.56-2.98.47.07.96.1 1.46.1 5.52 0 10-3.74 10-8.3S17.52 2 12 2Z"/></svg>
+</a>
+
+<div class="modal-overlay" id="inquiryModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="CW_closeModal('inquiryModal')">&times;</button>
+    <span class="eyebrow">Purchase Inquiry</span>
+    <h3 style="font-size:24px;">商品詢問單</h3>
+    <div style="display:flex;gap:16px;align-items:center;margin-bottom:24px;padding:16px;background:var(--gray-800);">
+      <img id="inquiryProductImg" src="" alt="" style="width:56px;height:70px;object-fit:cover;filter:grayscale(.5);">
+      <div>
+        <div id="inquiryProductName" style="color:var(--ivory);font-family:'Cormorant Garamond',serif;font-size:17px;"></div>
+        <div id="inquiryProductPrice" style="color:var(--accent);font-size:14px;margin-top:4px;"></div>
+      </div>
+    </div>
+    <form id="inquiryForm">
+      <input type="hidden" id="inquiryProductId">
+      <div class="form-row">
+        <div class="form-group">
+          <label>姓名</label>
+          <input type="text" id="inquiryName" required>
+        </div>
+        <div class="form-group">
+          <label>數量</label>
+          <input type="number" id="inquiryQty" min="1" value="1" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>聯絡電話</label>
+        <input type="tel" id="inquiryPhone" required>
+      </div>
+      <div class="form-group">
+        <label>LINE ID / Email <span class="opt">(選填)</span></label>
+        <input type="text" id="inquiryContact">
+      </div>
+      <div class="form-group">
+        <label>備註 <span class="opt">(尺寸、顏色等需求)</span></label>
+        <textarea id="inquiryNote"></textarea>
+      </div>
+      <button type="submit" class="btn btn-solid btn-block">送出詢問單</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/products.js"></script>
+<script src="js/main.js"></script>
+<script>
+  (function(){
+    const all = CW_DB.getActiveProducts();
+    const categories = ['全部', ...new Set(all.map(p=>p.category))];
+    const filterBar = document.getElementById('filterBar');
+    filterBar.innerHTML = categories.map((c,i)=>
+      `<button class="filter-pill ${i===0?'active':''}" data-cat="${c}">${c}</button>`
+    ).join('');
+
+    function render(cat){
+      const list = cat==='全部' ? all : all.filter(p=>p.category===cat);
+      CW_renderProducts('#productGrid', list);
+    }
+    render('全部');
+
+    filterBar.addEventListener('click', (e)=>{
+      const btn = e.target.closest('.filter-pill');
+      if(!btn) return;
+      filterBar.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      render(btn.dataset.cat);
+    });
+  })();
+</script>
+</body>
+</html>

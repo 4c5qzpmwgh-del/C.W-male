@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>後台管理 | C.W male Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500;1,600&family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body class="admin-body">
+
+<aside class="admin-sidebar">
+  <a href="../index.html" class="logo">
+    <span class="logo-cw">C.W</span>
+    <span class="logo-divider"></span>
+    <span class="logo-male">male</span>
+  </a>
+  <nav class="admin-nav">
+    <button data-view="overview" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      總覽 Overview
+    </button>
+    <button data-view="products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 7l1-4h10l1 4"/><path d="M4 7h16l-1 13H5z"/><path d="M9 11a3 3 0 006 0"/></svg>
+      商品管理 Products
+    </button>
+    <button data-view="orders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M2 3h2l2.4 12.6a2 2 0 002 1.4h8.2a2 2 0 002-1.6L21 7H6"/></svg>
+      銷售訂單 Orders
+    </button>
+    <button data-view="wishes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.2 2 4 6 4c2.2 0 3.7 1.2 4.5 2.4C11.3 5.2 12.8 4 15 4c4 0 5.6 4.2 4 7.7C19.5 16.1 12 21 12 21z"/></svg>
+      代購許願 Wishlist
+    </button>
+  </nav>
+  <a href="../index.html" class="view-site-link" target="_blank">查看前台網站 ↗</a>
+  <button class="admin-logout" id="logoutBtn">登出 Logout</button>
+</aside>
+
+<main class="admin-main">
+
+  <!-- ============================================================ OVERVIEW -->
+  <section class="admin-view active" id="view-overview">
+    <div class="admin-topbar">
+      <div>
+        <h1>總覽 Overview</h1>
+        <p class="desc">品牌銷售與代購許願的即時數據總覽。</p>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="k-label">累積詢問訂單</div>
+        <div class="k-value" id="kpiOrders">0</div>
+        <div class="k-delta">所有商品詢問 / 下單紀錄</div>
+      </div>
+      <div class="kpi-card">
+        <div class="k-label">預估營收 (NT$)</div>
+        <div class="k-value" id="kpiRevenue">0</div>
+        <div class="k-delta">依詢問單數量 × 售價估算</div>
+      </div>
+      <div class="kpi-card">
+        <div class="k-label">代購許願單</div>
+        <div class="k-value" id="kpiWishes">0</div>
+        <div class="k-delta" id="kpiWishesPending">0 筆待回覆</div>
+      </div>
+      <div class="kpi-card">
+        <div class="k-label">上架商品數</div>
+        <div class="k-value" id="kpiProducts">0</div>
+        <div class="k-delta" id="kpiLowStock">0 件低庫存</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>熱銷商品 Top Sellers</h3>
+      </div>
+      <div class="bar-chart" id="salesChart"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>最新詢問訂單</h3>
+        <button class="btn btn-sm btn-ghost" data-switch="orders">查看全部 →</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="recentOrdersTable">
+          <thead><tr><th>商品</th><th>買家</th><th>電話</th><th>數量</th><th>金額</th><th>狀態</th><th>時間</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ PRODUCTS -->
+  <section class="admin-view" id="view-products">
+    <div class="admin-topbar">
+      <div>
+        <h1>商品管理 Products</h1>
+        <p class="desc">新增、修改或刪除前台顯示的商品。</p>
+      </div>
+      <button class="btn btn-solid" id="addProductBtn">+ 新增商品</button>
+    </div>
+
+    <div class="panel">
+      <div class="search-bar">
+        <input type="text" id="productSearch" placeholder="搜尋商品名稱...">
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th></th><th>商品名稱</th><th>分類</th><th>價格</th><th>庫存</th><th>已售</th><th>狀態</th><th>操作</th></tr></thead>
+          <tbody id="productsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ ORDERS -->
+  <section class="admin-view" id="view-orders">
+    <div class="admin-topbar">
+      <div>
+        <h1>銷售訂單 Orders</h1>
+        <p class="desc">客戶於前台送出的商品詢問 / 購買需求，請於聯繫確認後更新狀態。</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>商品</th><th>買家</th><th>電話</th><th>LINE/Email</th><th>數量</th><th>金額</th><th>備註</th><th>時間</th><th>狀態</th><th></th></tr></thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ WISHES -->
+  <section class="admin-view" id="view-wishes">
+    <div class="admin-topbar">
+      <div>
+        <h1>代購許願 Wishlist</h1>
+        <p class="desc">顧客填寫的代購許願清單與聯絡資料。</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>商品 / 品牌</th><th>尺寸</th><th>預算</th><th>姓名</th><th>電話</th><th>LINE</th><th>備註</th><th>時間</th><th>狀態</th><th></th></tr></thead>
+          <tbody id="wishesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================ PRODUCT MODAL -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal-box" style="max-width:640px;">
+    <button class="modal-close" onclick="CW_closeModal('productModal')">&times;</button>
+    <span class="eyebrow" id="productModalLabel">新增商品</span>
+    <h3 style="font-size:22px;margin-bottom:24px;">商品資訊</h3>
+    <form id="productForm">
+      <input type="hidden" id="pf_id">
+      <div class="admin-form-grid">
+        <div>
+          <div class="form-group">
+            <label>商品名稱</label>
+            <input type="text" id="pf_name" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>分類</label>
+              <input type="text" id="pf_category" placeholder="外套 / 襯衫 / 褲類..." required>
+            </div>
+            <div class="form-group">
+              <label>狀態</label>
+              <select id="pf_status">
+                <option value="active">上架</option>
+                <option value="inactive">下架</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>售價 (NT$)</label>
+              <input type="number" id="pf_price" min="0" required>
+            </div>
+            <div class="form-group">
+              <label>庫存數量</label>
+              <input type="number" id="pf_stock" min="0" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>商品描述</label>
+            <textarea id="pf_desc" placeholder="簡短商品描述..."></textarea>
+          </div>
+        </div>
+        <div>
+          <div class="form-group">
+            <label>商品圖片網址</label>
+            <input type="text" id="pf_image" placeholder="https://..." oninput="document.getElementById('pf_imgPreview').src=this.value">
+            <p class="form-note">可貼上圖片網址，留空則使用預設示意圖。</p>
+          </div>
+          <div class="img-preview">
+            <img id="pf_imgPreview" src="https://picsum.photos/seed/cwmale-placeholder/600/800" alt="預覽">
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:10px;">
+        <button type="submit" class="btn btn-solid" style="flex:1;">儲存商品</button>
+        <button type="button" class="btn btn-ghost" onclick="CW_closeModal('productModal')">取消</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================ WISH DETAIL MODAL -->
+<div class="modal-overlay" id="wishDetailModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="CW_closeModal('wishDetailModal')">&times;</button>
+    <span class="eyebrow">Wishlist Detail</span>
+    <h3 style="font-size:22px;margin-bottom:20px;">代購許願詳細資料</h3>
+    <div id="wishDetailBody" style="font-size:14px;color:var(--gray-300);"></div>
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/admin.js"></script>
+</body>
+</html>

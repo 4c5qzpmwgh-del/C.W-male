@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>後台登入 | C.W male Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500;1,600&family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body class="admin-body">
+
+<div class="login-screen">
+  <div class="login-card">
+    <div class="logo">
+      <span class="logo-cw">C.W</span>
+      <span class="logo-divider"></span>
+      <span class="logo-male">male</span>
+    </div>
+    <div class="sub">Admin Console</div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label>管理密碼</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required autofocus>
+      </div>
+      <button type="submit" class="btn btn-solid btn-block">登入後台</button>
+      <div class="login-error" id="loginError">密碼錯誤，請再試一次</div>
+    </form>
+
+    <div class="login-hint">示範密碼：cwmale2026　｜　<a href="../index.html" style="color:var(--gray-500);">返回網站首頁</a></div>
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script>
+  if(CW_DB.isLoggedIn()){ window.location.href = 'dashboard.html'; }
+
+  document.getElementById('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const pwd = document.getElementById('loginPassword').value;
+    if(CW_DB.login(pwd)){
+      window.location.href = 'dashboard.html';
+    }else{
+      document.getElementById('loginError').classList.add('show');
+    }
+  });
+</script>
+</body>
+</html>
