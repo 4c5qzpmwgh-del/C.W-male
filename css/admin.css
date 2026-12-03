@@ -1,0 +1,125 @@
+/* ==========================================================================
+   C.W male — admin panel stylesheet
+   ========================================================================== */
+
+.admin-body{
+  background:var(--dark);
+  min-height:100vh;
+  display:flex;
+  font-family:'Inter','Noto Sans TC',sans-serif;
+}
+
+/* ---- login screen ---- */
+.login-screen{
+  min-height:100vh;width:100%;display:flex;align-items:center;justify-content:center;
+  background:var(--black);
+  background-image:radial-gradient(circle at 50% 0%, rgba(198,165,103,.08), transparent 60%);
+}
+.login-card{
+  width:380px;padding:50px 42px;background:var(--gray-900);
+  border:1px solid var(--gray-800);
+}
+.login-card .logo{display:flex;justify-content:center;margin-bottom:8px;}
+.login-card .sub{text-align:center;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--gray-500);margin:4px 0 36px;}
+.login-error{color:#e07a7a;font-size:12px;margin-top:10px;display:none;}
+.login-error.show{display:block;}
+.login-hint{margin-top:26px;font-size:11px;color:var(--gray-600);text-align:center;}
+
+/* ---- shell ---- */
+.admin-sidebar{
+  width:240px;flex-shrink:0;background:var(--black);
+  border-right:1px solid var(--gray-800);
+  padding:30px 0;display:flex;flex-direction:column;
+  position:fixed;top:0;bottom:0;left:0;
+}
+.admin-sidebar .logo{padding:0 28px 30px;border-bottom:1px solid var(--gray-800);margin-bottom:22px;}
+.admin-nav{display:flex;flex-direction:column;gap:2px;flex:1;}
+.admin-nav button{
+  display:flex;align-items:center;gap:14px;
+  background:none;border:none;text-align:left;
+  padding:14px 28px;color:var(--gray-400);
+  font-size:13px;letter-spacing:.05em;cursor:pointer;
+  border-left:2px solid transparent;
+  font-family:inherit;
+}
+.admin-nav button:hover{color:var(--ivory);background:var(--gray-900);}
+.admin-nav button.active{color:var(--accent);border-left-color:var(--accent);background:var(--gray-900);}
+.admin-nav button svg{width:16px;height:16px;flex-shrink:0;}
+.admin-logout{
+  margin:0 28px;padding:12px 0;border-top:1px solid var(--gray-800);
+  color:var(--gray-500);font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;background:none;border-bottom:none;border-left:none;border-right:none;text-align:center;
+}
+.admin-logout:hover{color:#e07a7a;}
+.view-site-link{margin:0 28px 16px;display:block;text-align:center;font-size:11px;color:var(--gray-600);letter-spacing:.1em;text-transform:uppercase;}
+.view-site-link:hover{color:var(--accent);}
+
+.admin-main{margin-left:240px;flex:1;padding:40px 48px 80px;max-width:1360px;}
+.admin-topbar{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:36px;}
+.admin-topbar h1{font-size:30px;margin-bottom:6px;}
+.admin-topbar .desc{font-size:13px;color:var(--gray-500);margin:0;}
+.admin-view{display:none;}
+.admin-view.active{display:block;animation:fadeIn .3s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* stat cards */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:36px;}
+.kpi-card{background:var(--gray-900);border:1px solid var(--gray-800);padding:24px 26px;}
+.kpi-card .k-label{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gray-500);margin-bottom:12px;}
+.kpi-card .k-value{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:34px;color:var(--ivory);}
+.kpi-card .k-value small{font-size:16px;color:var(--gray-500);font-style:normal;margin-left:4px;}
+.kpi-card .k-delta{font-size:11px;margin-top:10px;color:var(--gray-500);}
+.kpi-card .k-delta.up{color:#6fcf7d;}
+
+.panel{background:var(--gray-900);border:1px solid var(--gray-800);padding:28px;margin-bottom:28px;}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.panel-head h3{font-size:16px;margin:0;color:var(--gray-200);font-family:'Inter',sans-serif;font-weight:500;letter-spacing:.02em;}
+
+/* simple bar chart */
+.bar-chart{display:flex;align-items:flex-end;gap:10px;height:180px;padding-top:10px;}
+.bar-chart .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;}
+.bar-chart .bar{width:100%;background:linear-gradient(to top, var(--accent-dim), var(--accent));min-height:3px;transition:height .6s var(--ease);}
+.bar-chart .bar-label{font-size:10px;color:var(--gray-500);text-align:center;}
+.bar-chart .bar-val{font-size:11px;color:var(--gray-300);}
+
+/* tables */
+.table-wrap{overflow-x:auto;}
+table.data-table{width:100%;border-collapse:collapse;font-size:13px;}
+.data-table th{
+  text-align:left;padding:12px 14px;color:var(--gray-500);
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  border-bottom:1px solid var(--gray-800);white-space:nowrap;
+}
+.data-table td{padding:14px;border-bottom:1px solid var(--gray-800);color:var(--gray-300);vertical-align:middle;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:rgba(255,255,255,.015);}
+.data-table img.thumb{width:40px;height:50px;object-fit:cover;filter:grayscale(.6);}
+.cell-strong{color:var(--ivory);}
+.row-actions{display:flex;gap:8px;}
+.icon-btn{
+  width:30px;height:30px;border:1px solid var(--gray-700);background:none;color:var(--gray-400);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.icon-btn:hover{color:var(--ivory);border-color:var(--gray-400);}
+.icon-btn.danger:hover{color:#e07a7a;border-color:#e07a7a;}
+select.status-select{padding:6px 10px;font-size:11px;border-color:var(--gray-700);width:auto;}
+
+.search-bar{display:flex;gap:10px;margin-bottom:18px;}
+.search-bar input{max-width:280px;}
+
+/* product form in admin */
+.admin-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+.img-preview{aspect-ratio:3/4;background:var(--gray-800);overflow:hidden;border:1px solid var(--gray-700);}
+.img-preview img{width:100%;height:100%;object-fit:cover;}
+
+.empty-row td{text-align:center;color:var(--gray-600);padding:40px;}
+
+@media (max-width:1100px){
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .admin-form-grid{grid-template-columns:1fr;}
+}
+@media (max-width:900px){
+  .admin-sidebar{display:none;}
+  .admin-main{margin-left:0;padding:26px 20px 60px;}
+  .kpi-row{grid-template-columns:1fr 1fr;}
+}

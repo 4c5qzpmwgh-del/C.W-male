@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>代購 Sourcing | C.W male</title>
+<meta name="description" content="C.W male 海外代購服務，填寫代購許願單，專人為您估價採購。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500;1,600&family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header scrolled">
+  <a href="index.html" class="logo">
+    <span class="logo-cw">C.W</span>
+    <span class="logo-divider"></span>
+    <span class="logo-male">male</span>
+  </a>
+  <nav class="main-nav">
+    <a href="index.html" class="nav-link"><span class="flip-inner"><span class="front">Home</span><span class="back">首頁</span></span></a>
+    <a href="products.html" class="nav-link"><span class="flip-inner"><span class="front">Shop</span><span class="back">商品</span></span></a>
+    <a href="daigou.html" class="nav-link active"><span class="flip-inner"><span class="front">Sourcing</span><span class="back">代購</span></span></a>
+    <a href="story.html" class="nav-link"><span class="flip-inner"><span class="front">Story</span><span class="back">品牌故事</span></span></a>
+    <a href="contact.html" class="nav-link"><span class="flip-inner"><span class="front">Contact</span><span class="back">聯絡我們</span></span></a>
+  </nav>
+  <div class="nav-right">
+    <a href="admin/login.html" class="nav-admin-link">Admin</a>
+    <button class="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<nav class="mobile-nav">
+  <a href="index.html">首頁 Home</a>
+  <a href="products.html">商品 Shop</a>
+  <a href="daigou.html">代購 Sourcing</a>
+  <a href="story.html">品牌故事 Story</a>
+  <a href="contact.html">聯絡我們 Contact</a>
+  <a href="admin/login.html" style="color:#6b6b6b;font-size:13px;">後台管理 Admin</a>
+</nav>
+
+<section class="page-hero">
+  <span class="bg-word">Sourcing</span>
+  <div class="container">
+    <span class="eyebrow">Overseas Sourcing</span>
+    <h1>代購服務</h1>
+    <p style="max-width:480px;">無論是海外限定、未進台灣的尺碼，或是一件難尋的單品 — 告訴我們您的願望，交給 C.W male 專業代購團隊。</p>
+  </div>
+</section>
+
+<!-- STEPS -->
+<section class="section-sm">
+  <div class="container">
+    <div class="center" style="margin-bottom:46px;" data-reveal>
+      <span class="eyebrow">How It Works</span>
+      <h2 style="font-size:32px;">代購流程</h2>
+    </div>
+    <div class="step-row" data-reveal>
+      <div class="step">
+        <span class="n">01</span>
+        <h4>填寫許願單</h4>
+        <p>提供商品資訊、尺寸與預算，越詳細越能加快估價。</p>
+      </div>
+      <div class="step">
+        <span class="n">02</span>
+        <h4>專人估價</h4>
+        <p>我們將於 1–2 個工作日內透過電話或 LINE 回覆報價與時程。</p>
+      </div>
+      <div class="step">
+        <span class="n">03</span>
+        <h4>確認下單</h4>
+        <p>確認報價與金額後支付訂金，啟動採購程序。</p>
+      </div>
+      <div class="step">
+        <span class="n">04</span>
+        <h4>到貨通知</h4>
+        <p>商品到貨後將立即通知您取貨或安排配送。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WISH FORM -->
+<section class="section" id="wish">
+  <div class="container" style="max-width:760px;">
+    <div class="center" style="margin-bottom:40px;" data-reveal>
+      <span class="eyebrow">Sourcing Wishlist</span>
+      <h2 style="font-size:36px;">代購許願</h2>
+      <p>填寫以下表單，告訴我們您想要的商品，我們會盡快與您聯繫估價。</p>
+    </div>
+
+    <div id="wishSuccess" class="empty-state" style="display:none;border-color:var(--accent);color:var(--accent);margin-bottom:24px;">
+      已收到您的代購許願，感謝您的耐心等候，我們將盡快回覆估價結果。
+    </div>
+
+    <div class="form-card" data-reveal>
+      <form id="wishForm">
+        <div class="form-group">
+          <label>想要的商品 / 品牌</label>
+          <input type="text" id="wishItem" placeholder="例如：某品牌 休閒外套" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>參考連結 <span class="opt">(選填)</span></label>
+            <input type="text" id="wishLink" placeholder="商品網址或截圖說明">
+          </div>
+          <div class="form-group">
+            <label>尺寸 / 顏色</label>
+            <input type="text" id="wishSize" placeholder="例如：M / 黑色">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>預算下限 (NT$) <span class="opt">(選填)</span></label>
+            <input type="number" id="wishBudgetMin" min="0" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>預算上限 (NT$) <span class="opt">(選填)</span></label>
+            <input type="number" id="wishBudgetMax" min="0" placeholder="0">
+          </div>
+        </div>
+        <div class="hairline" style="margin:28px 0;"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>姓名</label>
+            <input type="text" id="wishName" required>
+          </div>
+          <div class="form-group">
+            <label>聯絡電話</label>
+            <input type="tel" id="wishPhone" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>LINE ID <span class="opt">(方便我們加您回覆估價)</span></label>
+          <input type="text" id="wishLine">
+        </div>
+        <div class="form-group">
+          <label>其他備註</label>
+          <textarea id="wishNote" placeholder="交期需求、其他說明..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-solid btn-block">送出代購許願</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom:18px;">
+          <span class="logo-cw">C.W</span>
+          <span class="logo-divider"></span>
+          <span class="logo-male">male</span>
+        </div>
+        <p style="max-width:260px;">簡約、沉穩、高端。C.W male 專注於男裝銷售與代購服務，傳遞當代男性的從容姿態。</p>
+      </div>
+      <div>
+        <h4>Navigate</h4>
+        <a href="index.html">首頁 Home</a>
+        <a href="products.html">商品 Shop</a>
+        <a href="daigou.html">代購 Sourcing</a>
+        <a href="story.html">品牌故事 Story</a>
+      </div>
+      <div>
+        <h4>Service</h4>
+        <a href="contact.html">聯絡我們</a>
+        <a href="daigou.html#wish">代購許願</a>
+        <a href="admin/login.html">後台管理</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>台北市信義區風格路 88 號</p>
+        <p>service@cwmale.com</p>
+        <p>+886 2-1234-5678</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 C.W male. All Rights Reserved.</span>
+      <span>Designed with quiet confidence.</span>
+    </div>
+  </div>
+</footer>
+
+<a class="line-fab" href="https://line.me/R/ti/p/@cwmale" target="_blank" rel="noopener" aria-label="加 LINE 好友">
+  <span class="pulse"></span>
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.74 2 10.3c0 3.57 2.74 6.6 6.6 7.86-.26.9-.94 3.2-.98 3.42 0 0-.02.17.1.24.12.07.26.02.26.02.34-.05 3.94-2.56 4.56-2.98.47.07.96.1 1.46.1 5.52 0 10-3.74 10-8.3S17.52 2 12 2Z"/></svg>
+</a>
+
+<script src="js/db.js"></script>
+<script src="js/daigou.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

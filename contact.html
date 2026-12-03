@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聯絡我們 Contact | C.W male</title>
+<meta name="description" content="聯絡 C.W male，門市資訊、客服時間與 LINE 官方帳號。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500;1,600&family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header scrolled">
+  <a href="index.html" class="logo">
+    <span class="logo-cw">C.W</span>
+    <span class="logo-divider"></span>
+    <span class="logo-male">male</span>
+  </a>
+  <nav class="main-nav">
+    <a href="index.html" class="nav-link"><span class="flip-inner"><span class="front">Home</span><span class="back">首頁</span></span></a>
+    <a href="products.html" class="nav-link"><span class="flip-inner"><span class="front">Shop</span><span class="back">商品</span></span></a>
+    <a href="daigou.html" class="nav-link"><span class="flip-inner"><span class="front">Sourcing</span><span class="back">代購</span></span></a>
+    <a href="story.html" class="nav-link"><span class="flip-inner"><span class="front">Story</span><span class="back">品牌故事</span></span></a>
+    <a href="contact.html" class="nav-link active"><span class="flip-inner"><span class="front">Contact</span><span class="back">聯絡我們</span></span></a>
+  </nav>
+  <div class="nav-right">
+    <a href="admin/login.html" class="nav-admin-link">Admin</a>
+    <button class="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<nav class="mobile-nav">
+  <a href="index.html">首頁 Home</a>
+  <a href="products.html">商品 Shop</a>
+  <a href="daigou.html">代購 Sourcing</a>
+  <a href="story.html">品牌故事 Story</a>
+  <a href="contact.html">聯絡我們 Contact</a>
+  <a href="admin/login.html" style="color:#6b6b6b;font-size:13px;">後台管理 Admin</a>
+</nav>
+
+<section class="page-hero">
+  <span class="bg-word">Contact</span>
+  <div class="container">
+    <span class="eyebrow">Get In Touch</span>
+    <h1>聯絡我們</h1>
+    <p style="max-width:460px;">有任何商品、代購或合作詢問，歡迎透過以下方式與我們聯繫，或直接加入 LINE 官方帳號。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid grid-2" style="gap:70px;align-items:start;">
+    <div data-reveal>
+      <span class="eyebrow">Visit / Reach Us</span>
+      <h2 style="font-size:30px;">門市與客服資訊</h2>
+      <div class="hairline" style="margin:24px 0;"></div>
+      <div style="margin-bottom:26px;">
+        <h4 style="font-size:14px;letter-spacing:.1em;color:var(--gray-300);margin-bottom:8px;">門市地址</h4>
+        <p>台北市信義區風格路 88 號 1F</p>
+      </div>
+      <div style="margin-bottom:26px;">
+        <h4 style="font-size:14px;letter-spacing:.1em;color:var(--gray-300);margin-bottom:8px;">營業時間</h4>
+        <p>週一至週日 13:00–21:00</p>
+      </div>
+      <div style="margin-bottom:26px;">
+        <h4 style="font-size:14px;letter-spacing:.1em;color:var(--gray-300);margin-bottom:8px;">聯絡方式</h4>
+        <p>客服電話：+886 2-1234-5678<br>Email：service@cwmale.com</p>
+      </div>
+      <div>
+        <h4 style="font-size:14px;letter-spacing:.1em;color:var(--gray-300);margin-bottom:12px;">加入 LINE 好友</h4>
+        <a href="https://line.me/R/ti/p/@cwmale" target="_blank" rel="noopener" class="btn btn-solid" style="background:#06C755;border-color:#06C755;color:#fff;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.74 2 10.3c0 3.57 2.74 6.6 6.6 7.86-.26.9-.94 3.2-.98 3.42 0 0-.02.17.1.24.12.07.26.02.26.02.34-.05 3.94-2.56 4.56-2.98.47.07.96.1 1.46.1 5.52 0 10-3.74 10-8.3S17.52 2 12 2Z"/></svg>
+          加 LINE 好友
+        </a>
+      </div>
+    </div>
+
+    <div class="form-card" data-reveal>
+      <span class="eyebrow">Send a Message</span>
+      <h3 style="font-size:22px;margin-bottom:24px;">線上留言</h3>
+      <form id="contactForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>姓名</label>
+            <input type="text" required>
+          </div>
+          <div class="form-group">
+            <label>聯絡電話</label>
+            <input type="tel" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email">
+        </div>
+        <div class="form-group">
+          <label>訊息內容</label>
+          <textarea required placeholder="請留下您的問題或需求..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-solid btn-block">送出留言</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom:18px;">
+          <span class="logo-cw">C.W</span>
+          <span class="logo-divider"></span>
+          <span class="logo-male">male</span>
+        </div>
+        <p style="max-width:260px;">簡約、沉穩、高端。C.W male 專注於男裝銷售與代購服務，傳遞當代男性的從容姿態。</p>
+      </div>
+      <div>
+        <h4>Navigate</h4>
+        <a href="index.html">首頁 Home</a>
+        <a href="products.html">商品 Shop</a>
+        <a href="daigou.html">代購 Sourcing</a>
+        <a href="story.html">品牌故事 Story</a>
+      </div>
+      <div>
+        <h4>Service</h4>
+        <a href="contact.html">聯絡我們</a>
+        <a href="daigou.html#wish">代購許願</a>
+        <a href="admin/login.html">後台管理</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>台北市信義區風格路 88 號</p>
+        <p>service@cwmale.com</p>
+        <p>+886 2-1234-5678</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 C.W male. All Rights Reserved.</span>
+      <span>Designed with quiet confidence.</span>
+    </div>
+  </div>
+</footer>
+
+<a class="line-fab" href="https://line.me/R/ti/p/@cwmale" target="_blank" rel="noopener" aria-label="加 LINE 好友">
+  <span class="pulse"></span>
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.74 2 10.3c0 3.57 2.74 6.6 6.6 7.86-.26.9-.94 3.2-.98 3.42 0 0-.02.17.1.24.12.07.26.02.26.02.34-.05 3.94-2.56 4.56-2.98.47.07.96.1 1.46.1 5.52 0 10-3.74 10-8.3S17.52 2 12 2Z"/></svg>
+</a>
+
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('contactForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    this.reset();
+    CW_toast('感謝您的留言，我們將盡快回覆');
+  });
+</script>
+</body>
+</html>
