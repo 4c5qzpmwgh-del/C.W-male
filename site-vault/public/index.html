@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>站點帳號密碼查詢</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header class="bar">
+    <h1>站點帳號密碼查詢</h1>
+    <div id="top" class="who" hidden>
+      <span id="me"></span>
+      <button id="cp" class="ghost" type="button">修改我的密碼</button>
+      <button id="lo" class="ghost" type="button">登出</button>
+    </div>
+  </header>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 初始化第一個管理員 -->
+  <form id="setup" class="card" hidden>
+    <h2>建立第一個管理員</h2>
+    <p class="hint">系統裡還沒有任何帳號。請輸入部署時設定的初始化金鑰（SETUP_TOKEN）。</p>
+    <input id="st" type="password" placeholder="初始化金鑰" autocomplete="off" required>
+    <input id="su" placeholder="管理員帳號（英文或數字）" autocomplete="username" required>
+    <input id="sp" type="password" placeholder="密碼（至少 10 個字）" autocomplete="new-password" required minlength="10">
+    <button>建立並登入</button>
+  </form>
+
+  <!-- 登入 -->
+  <form id="login" class="card" hidden>
+    <h2>登入</h2>
+    <input id="lu" placeholder="帳號" autocomplete="username" required autocapitalize="off">
+    <input id="lp" type="password" placeholder="密碼" autocomplete="current-password" required>
+    <button>登入</button>
+  </form>
+
+  <!-- 修改自己的密碼 -->
+  <form id="pass" class="card" hidden>
+    <h2>修改我的登入密碼</h2>
+    <p id="must" class="hint" hidden>這是第一次登入（或密碼剛被重設），請先設定自己的密碼。</p>
+    <input id="po" type="password" placeholder="目前密碼" autocomplete="current-password" required>
+    <input id="pn" type="password" placeholder="新密碼（至少 10 個字）" autocomplete="new-password" required minlength="10">
+    <input id="pn2" type="password" placeholder="再輸入一次新密碼" autocomplete="new-password" required minlength="10">
+    <button>更新密碼</button>
+  </form>
+
+  <section id="app" hidden>
+    <!-- 查詢 -->
+    <div class="card">
+      <label class="search">
+        <span class="sr">站點名稱</span>
+        <input id="q" list="sitelist" placeholder="輸入站點名，例如 dsgnb90（按 / 快速聚焦）" autocomplete="off" spellcheck="false" autocapitalize="off">
+      </label>
+      <datalist id="sitelist"></datalist>
+      <p id="status" class="hint"></p>
+
+      <div class="row"><b>網址</b><a id="url" target="_blank" rel="noopener noreferrer">—</a><button data-c="url" type="button">複製</button></div>
+      <div class="row"><b>帳號</b><span id="acc" class="mono">—</span><button data-c="acc" type="button">複製</button></div>
+      <div class="row"><b>密碼</b><span id="pw" class="mono">—</span>
+        <button id="eye" type="button" class="ghost">顯示</button><button data-c="pw" type="button">複製</button></div>
+      <p id="note" class="note" hidden></p>
+      <p id="meta" class="hint"></p>
+    </div>
+
+    <!-- 修改 / 新增 -->
+    <form id="edit" class="card">
+      <h2 id="edit-title">修改站點密碼</h2>
+      <div class="row tight">
+        <input id="new" placeholder="新密碼（新站點也在這裡新增）" autocomplete="off" spellcheck="false">
+        <button id="gen" type="button" class="ghost" title="產生 16 碼隨機密碼">產生</button>
+      </div>
+      <details id="adv">
+        <summary>進階設定（自訂帳號、網址、備註）</summary>
+        <input id="xa" placeholder="自訂帳號（留空 = 依規則自動推算）" autocomplete="off" spellcheck="false">
+        <input id="xu" placeholder="自訂網址 https://…（留空 = 依規則自動推算）" autocomplete="off" spellcheck="false">
+        <textarea id="xn" rows="2" placeholder="備註（例如：需要 Google 驗證碼、聯絡窗口…）"></textarea>
+      </details>
+      <div class="actions">
+        <button id="save">儲存</button>
+        <button id="del" type="button" class="danger" hidden>刪除此站點</button>
+      </div>
+    </form>
+
+    <!-- 員工管理 -->
+    <div id="admin" class="card" hidden>
+      <h2>員工帳號管理</h2>
+      <form id="addf" class="row tight">
+        <input id="nu" placeholder="新帳號（英文或數字）" autocomplete="off" autocapitalize="off" required>
+        <button>新增</button>
+      </form>
+      <div id="users"></div>
+    </div>
+
+    <!-- 紀錄 -->
+    <div class="card">
+      <div class="logbar">
+        <h2>修改紀錄</h2>
+        <label class="chk"><input id="only" type="checkbox"> 只看目前站點</label>
+        <select id="ltype" hidden>
+          <option value="">站點變更</option>
+          <option value="view">查看紀錄</option>
+          <option value="user">帳號管理</option>
+          <option value="all">全部</option>
+        </select>
+      </div>
+      <ul id="log"></ul>
+      <button id="more" type="button" class="ghost" hidden>載入更多</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <p id="dlg-text"></p>
+    <p id="dlg-code" class="mono big" hidden></p>
+    <div class="actions">
+      <button id="dlg-copy" type="button" class="ghost" hidden>複製</button>
+      <button value="cancel" id="dlg-cancel" class="ghost">取消</button>
+      <button value="ok" id="dlg-ok">確定</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/app.js" type="module"></script>
+</body>
+</html>
