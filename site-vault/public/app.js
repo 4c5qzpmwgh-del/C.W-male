@@ -6,6 +6,8 @@ let cur = null;                    // 目前查詢到的站點資訊
 let shownPw = null, hideTimer = 0;
 let lookupSeq = 0, lookupTimer = 0;
 let logCursor = 0;
+let logType = '';
+let tab = 'search';
 
 // ---------------------------------------------------------------- 共用
 let toastTimer = 0;
@@ -76,16 +78,28 @@ function view(setup = false) {
   $('top').hidden = !authed;
   $('pass').hidden = !(authed && me.must);
   $('must').hidden = !(authed && me.must);
-  $('app').hidden = !authed || me.must;
+  $('pass-cancel').hidden = !!(authed && me.must);
+  $('tabs').hidden = !authed || me.must;
+  showTab(authed && !me.must ? tab : null);
   if (!authed) {
     cur = null; hidePw();
     for (const id of ['log', 'users', 'sitelist']) $(id).replaceChildren();
     $('q').value = ''; $('new').value = '';
     return;
   }
-  $('me').textContent = me.name + (me.admin ? '（管理員）' : '');
-  $('admin').hidden = !me.admin;
+  $('me').replaceChildren(me.name, me.admin ? el('b', { textContent: 'ADMIN' }) : '');
+  $('tab-admin-btn').hidden = !me.admin;
   $('ltype').hidden = !me.admin;
+}
+
+function showTab(name) {
+  if (name === 'admin' && !me?.admin) name = 'search';
+  if (name) tab = name;
+  $('app').hidden = name !== 'search';
+  $('admin').hidden = name !== 'admin';
+  for (const a of document.querySelectorAll('#tabs a')) {
+    if (a.dataset.tab === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
 }
 
 async function start() {
@@ -108,6 +122,7 @@ const siteName = () => $('q').value.replace(/\s/g, '').toLowerCase();
 
 async function loadSites() {
   const { sites } = await api('sites');
+  $('count').textContent = `已收錄 ${sites.length} 個站點`;
   $('sitelist').replaceChildren(...sites.map(s =>
     el('option', { value: s.site, label: `${s.updated_by} · ${fmt(s.updated_at)}` })));
 }
@@ -115,6 +130,7 @@ async function loadSites() {
 function hidePw() {
   shownPw = null; clearTimeout(hideTimer);
   $('pw').textContent = cur?.exists ? '••••••••' : (cur ? '未收錄' : '—');
+  $('pw').classList.remove('shown');
   $('eye').textContent = '顯示';
 }
 
@@ -126,9 +142,12 @@ function render() {
   $('acc').textContent = c ? c.account : '—';
   if (!shownPw) hidePw();
   $('note').hidden = !c?.note; $('note').textContent = c?.note || '';
-  $('meta').textContent = c?.exists ? `最後更新：${c.updated_by}，${fmt(c.updated_at)}` : '';
-  $('status').textContent = !s ? '' : !c ? '查詢中…' : c.exists ? '' : '此站點尚未收錄，可以在下方直接新增密碼。';
+  $('meta').textContent = c?.exists ? `更新 ${c.updated_by} · ${fmt(c.updated_at)}` : '';
+  $('status').textContent = !s ? '' : !c ? '查詢中…' : c.exists ? `✓ 已收錄 ${s}` : `! ${s} 尚未收錄，可在下方直接新增密碼`;
+  $('status').classList.toggle('warn', !!c && !c.exists);
+  $('clear').hidden = !s;
   $('edit-title').textContent = c && !c.exists ? `新增站點 ${s}` : '修改站點密碼';
+  $('edit-badge').hidden = !(c && !c.exists);
   $('save').textContent = c && !c.exists ? '新增' : '儲存';
   $('del').hidden = !(me?.admin && c?.exists);
   if (c) { $('xa').value = c.custom.account; $('xu').value = c.custom.url; $('xn').value = c.note; }
@@ -170,6 +189,10 @@ async function fetchPw() {
 }
 
 // ---------------------------------------------------------------- 紀錄
+const TAG = {
+  create: 'NEW', update: 'EDIT', info: 'INFO', delete: 'DEL', view: 'VIEW',
+  user_add: 'USER+', user_reset: 'RESET', user_toggle: 'ON/OFF', user_role: 'ROLE',
+};
 const ACTION = {
   create: l => `新增了 ${l.site} 的密碼`,
   update: l => `修改了 ${l.site} 的密碼`,
@@ -187,14 +210,20 @@ async function loadLogs(reset) {
   const p = new URLSearchParams();
   const s = siteName();
   if ($('only').checked && s) p.set('site', s);
-  if (me.admin && $('ltype').value) p.set('type', $('ltype').value);
+  if (me.admin && logType) p.set('type', logType);
   if (logCursor) p.set('before', logCursor);
   const { logs, more } = await api('logs?' + p);
   $('log').append(...logs.map(l => {
-    const li = el('li', {}, el('time', { textContent: fmt(l.at) }), `${l.who} ${(ACTION[l.action] || (() => l.action))(l)}`);
+    const kind = l.action.startsWith('user_') ? 'user' : l.action;
+    const li = el('li', { className: 'log-item' },
+      el('div', { className: 'log-top' },
+        el('span', { className: `tag tag-${kind}`, textContent: TAG[l.action] || l.action }),
+        el('span', { className: 'who', textContent: l.who }),
+        el('time', { textContent: fmt(l.at) })),
+      el('div', { textContent: (ACTION[l.action] || (() => l.action))(l) }));
     if (l.detail) {
       li.append(el('button', {
-        type: 'button', className: 'ghost', textContent: '查看前後密碼',
+        type: 'button', className: 'copy-btn', textContent: '查看前後密碼',
         onclick: run(async () => {
           const d = await api('log-detail', { id: l.id });
           await dialog(`${l.site}：${d.old ? '舊密碼 ' + d.old : '（新增）'} → ${d.new ? '新密碼 ' + d.new : '（已刪除）'}`, { cancel: false });
@@ -203,7 +232,7 @@ async function loadLogs(reset) {
     }
     return li;
   }));
-  if (!logs.length && reset) $('log').append(el('li', { className: 'hint', textContent: '目前沒有紀錄' }));
+  if (!logs.length && reset) $('log').append(el('li', { className: 'log-empty', textContent: 'NO RECORDS · 目前沒有紀錄' }));
   logCursor = logs.length ? logs[logs.length - 1].id : logCursor;
   $('more').hidden = !more;
 }
@@ -211,20 +240,23 @@ async function loadLogs(reset) {
 // ---------------------------------------------------------------- 員工管理
 async function loadUsers() {
   const { users } = await api('users');
+  $('ucount').textContent = `共 ${users.length} 個帳號 · 啟用 ${users.filter(u => !u.off).length}`;
   $('users').replaceChildren(...users.map(u => {
-    const tags = [u.admin && '管理員', u.off && '已停用', u.must && '待改密碼'].filter(Boolean)
-      .map(t => el('span', { className: 'tag', textContent: t }));
-    const row = el('div', { className: 'row' }, el('span', {}, u.name, ...tags));
+    const tags = [
+      u.name === me.name && ['你', 'chip-accent'], u.admin && ['管理員', ''], u.off && ['已停用', 'chip-danger'], u.must && ['待改密碼', 'chip-ok'],
+    ].filter(Boolean).map(([t, c]) => el('span', { className: `chip ${c}`, textContent: t }));
+    const btns = el('div', { className: 'user-btns' });
+    const row = el('div', { className: 'user-row' + (u.off ? ' off' : '') }, el('div', { className: 'user-name' }, u.name, ...tags), btns);
     if (u.name !== me.name) {
-      const btn = (text, cls, fn) => el('button', { type: 'button', className: cls, textContent: text, onclick: run(fn) });
-      row.append(
-        btn('重設密碼', 'ghost', async () => {
+      const btn = (text, cls, fn) => el('button', { type: 'button', className: 'copy-btn ' + cls, textContent: text, onclick: run(fn) });
+      btns.append(
+        btn('重設密碼', '', async () => {
           if (!await dialog(`確定要重設 ${u.name} 的登入密碼？對方會被登出。`)) return;
           const r = await api('reset', { name: u.name });
           await dialog(`${u.name} 的臨時密碼（只會顯示這一次）：`, { code: r.temp, cancel: false });
           await loadUsers();
         }),
-        btn(u.admin ? '取消管理員' : '設為管理員', 'ghost', async () => {
+        btn(u.admin ? '取消管理員' : '設為管理員', '', async () => {
           if (!await dialog(`確定要${u.admin ? '取消' : '給予'} ${u.name} 管理員權限？`)) return;
           await api('role', { name: u.name }); await loadUsers();
         }),
@@ -233,6 +265,8 @@ async function loadUsers() {
           await api('toggle', { name: u.name }); await loadUsers();
         }),
       );
+    } else {
+      btns.append(el('span', { className: 't-eyebrow', textContent: 'CURRENT USER' }));
     }
     return row;
   }));
@@ -246,6 +280,8 @@ for (const b of document.querySelectorAll('[data-c]')) {
     const what = b.dataset.c;
     await copyText(what === 'pw' ? fetchPw() : $(what).textContent);
     say(what === 'pw' ? '密碼已複製' : '已複製');
+    b.classList.add('is-done'); b.textContent = '已複製';
+    setTimeout(() => { b.classList.remove('is-done'); b.textContent = '複製'; }, 1200);
   });
 }
 
@@ -253,6 +289,7 @@ $('eye').onclick = run(async () => {
   if (shownPw) { hidePw(); return; }
   shownPw = await fetchPw();
   $('pw').textContent = shownPw;
+  $('pw').classList.add('shown');
   $('eye').textContent = '隱藏';
   clearTimeout(hideTimer);
   hideTimer = setTimeout(hidePw, REVEAL_MS);
@@ -307,7 +344,10 @@ $('setup').onsubmit = run(async () => {
 });
 
 $('lo').onclick = run(async () => { await api('logout', {}); me = null; view(); say('已登出'); $('lu').focus(); });
-$('cp').onclick = () => { if (!me.must) $('pass').hidden = !$('pass').hidden; if (!$('pass').hidden) $('po').focus(); };
+$('cp').onclick = () => {
+  if (!me.must) $('pass').hidden = !$('pass').hidden;
+  if (!$('pass').hidden) { window.scrollTo({ top: 0, behavior: 'smooth' }); $('po').focus(); }
+};
 
 $('pass').onsubmit = run(async () => {
   if ($('pn').value !== $('pn2').value) { say('兩次輸入的新密碼不一樣', true); return; }
@@ -327,7 +367,23 @@ $('addf').onsubmit = run(async () => {
 });
 
 $('only').onchange = run(() => loadLogs(true));
-$('ltype').onchange = run(() => loadLogs(true));
+for (const b of document.querySelectorAll('#ltype .pill')) {
+  b.onclick = run(async () => {
+    logType = b.dataset.type;
+    for (const x of document.querySelectorAll('#ltype .pill')) x.classList.toggle('active', x === b);
+    await loadLogs(true);
+  });
+}
+for (const a of document.querySelectorAll('#tabs a')) {
+  a.onclick = e => { e.preventDefault(); showTab(a.dataset.tab); if (tab === 'search') $('q').focus(); };
+}
+$('clear').onclick = () => { $('q').value = ''; lookup(); $('q').focus(); };
+$('pass-cancel').onclick = () => { if (me?.must) return; $('pass').hidden = true; };
+
+// GMT+8 時鐘（與 GJ 工具台一致）
+const clockFmt = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+const tick = () => { $('clock').textContent = clockFmt.format(new Date()).replace(/\s+/, ' '); };
+tick(); setInterval(tick, 1000);
 $('more').onclick = run(() => loadLogs(false));
 
 // 鍵盤快捷鍵：/ 聚焦搜尋、Esc 清空
