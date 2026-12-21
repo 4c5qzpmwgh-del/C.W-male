@@ -1,9 +1,9 @@
 import { deriveSite, normalizeSite } from './config.js';
 
-const SESSION_TTL = 12 * 3600 * 1000;      // 登入有效 12 小時
-const USER_MAX_FAILS = 5;                   // 同一帳號連續錯 5 次
-const USER_LOCK_MS = 15 * 60 * 1000;        // 鎖 15 分鐘
-const IP_MAX_TRIES = 30;                    // 同一 IP 15 分鐘內最多 30 次登入嘗試
+const SESSION_TTL = 12 * 3600 * 1000;      // 登录有效 12 小时
+const USER_MAX_FAILS = 5;                   // 同一账号连续错 5 次
+const USER_LOCK_MS = 15 * 60 * 1000;        // 锁 15 分钟
+const IP_MAX_TRIES = 30;                    // 同一 IP 15 分钟内最多 30 次登录尝试
 const IP_WINDOW_MS = 15 * 60 * 1000;
 const PBKDF2_ITER = 100000;                 // Workers 上限
 const MIN_PW = 10;
@@ -24,7 +24,7 @@ const SEC_HEADERS = {
 const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), { status, headers: { ...SEC_HEADERS, ...extra } });
 
-// ---------------------------------------------------------------- 編碼 / 雜湊 / 加密
+// ---------------------------------------------------------------- 编码 / 哈希 / 加密
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -59,9 +59,9 @@ async function verifyPassword(pw, stored) {
 let keyCache;
 async function vaultKey(env) {
   if (keyCache) return keyCache;
-  if (!env.VAULT_KEY) fail(500, '伺服器尚未設定 VAULT_KEY');
+  if (!env.VAULT_KEY) fail(500, '服务器尚未设置 VAULT_KEY');
   const raw = unb64(env.VAULT_KEY);
-  if (raw.length !== 32) fail(500, 'VAULT_KEY 必須是 32 bytes 的 base64');
+  if (raw.length !== 32) fail(500, 'VAULT_KEY 必须是 32 bytes 的 base64');
   keyCache = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
   return keyCache;
 }
@@ -77,7 +77,7 @@ async function open(env, sealed) {
   return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, await vaultKey(env), unb64(ct)));
 }
 
-// 臨時密碼：去掉 0/O/1/l/I 等容易看錯的字
+// 临时密码：去掉 0/O/1/l/I 等容易看错的字
 function tempPassword(len = 12) {
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
   const out = [];
@@ -117,7 +117,7 @@ async function currentUser(req, env) {
   return { name: row.name, admin: !!row.admin, must: !!row.must };
 }
 
-// ---------------------------------------------------------------- 紀錄
+// ---------------------------------------------------------------- 记录
 async function log(env, who, action, fields = {}) {
   await env.DB.prepare(
     'INSERT INTO logs (at, who, action, site, target, old_enc, new_enc) VALUES (?, ?, ?, ?, ?, ?, ?)'
@@ -135,11 +135,11 @@ export default {
     } catch (e) {
       if (e instanceof HttpError) return json({ error: e.message }, e.status);
       console.error(e);
-      return json({ error: '伺服器錯誤，請稍後再試' }, 500);
+      return json({ error: '服务器错误，请稍后再试' }, 500);
     }
   },
 
-  // 每天清掉過期的 session 與登入計數
+  // 每天清掉过期的 session 与登录计数
   async scheduled(_event, env) {
     const now = Date.now();
     await env.DB.batch([
@@ -155,16 +155,16 @@ async function route(req, env, url, ctx) {
   let body = {};
 
   if (method === 'POST') {
-    // CSRF 防護：只收同源的 JSON 請求（搭配 SameSite=Strict cookie）
+    // CSRF 防护：只收同源的 JSON 请求（搭配 SameSite=Strict cookie）
     const origin = req.headers.get('origin');
-    if (origin && origin !== url.origin) fail(403, '來源不符');
-    if (!(req.headers.get('content-type') || '').startsWith('application/json')) fail(415, '格式錯誤');
-    body = await req.json().catch(() => fail(400, '格式錯誤'));
+    if (origin && origin !== url.origin) fail(403, '来源不符');
+    if (!(req.headers.get('content-type') || '').startsWith('application/json')) fail(415, '格式错误');
+    body = await req.json().catch(() => fail(400, '格式错误'));
   } else if (method !== 'GET') {
-    fail(405, '不支援的方法');
+    fail(405, '不支持的方法');
   }
 
-  // ---------- 不需登入
+  // ---------- 不需登录
   if (method === 'POST' && path === 'login') return login(req, env, body);
   if (method === 'POST' && path === 'setup') return setup(env, body);
   if (method === 'POST' && path === 'logout') {
@@ -176,14 +176,14 @@ async function route(req, env, url, ctx) {
   const me = await currentUser(req, env);
   if (!me) {
     const any = await env.DB.prepare('SELECT 1 FROM users LIMIT 1').first();
-    return json({ error: '請先登入', setup: !any }, 401);
+    return json({ error: '请先登录', setup: !any }, 401);
   }
 
   if (method === 'GET' && path === 'me') return json(me);
   if (method === 'POST' && path === 'password') return changePassword(req, env, me, body);
-  if (me.must) fail(403, '請先設定自己的密碼');
+  if (me.must) fail(403, '请先设置自己的密码');
 
-  // ---------- 站點
+  // ---------- 站点
   if (method === 'GET' && path === 'sites') {
     const { results } = await env.DB.prepare(
       'SELECT site, updated_at, updated_by FROM sites ORDER BY site').all();
@@ -194,8 +194,8 @@ async function route(req, env, url, ctx) {
   if (method === 'POST' && path === 'save') return saveSite(env, me, body);
   if (method === 'GET' && path === 'logs') return listLogs(env, me, url.searchParams);
 
-  // ---------- 管理員
-  if (!me.admin) fail(403, '需要管理員權限');
+  // ---------- 管理员
+  if (!me.admin) fail(403, '需要管理员权限');
   if (method === 'POST' && path === 'delete-site') return deleteSite(env, me, body);
   if (method === 'POST' && path === 'log-detail') return logDetail(env, body);
   if (method === 'GET' && path === 'users') {
@@ -208,23 +208,23 @@ async function route(req, env, url, ctx) {
   if (method === 'POST' && path === 'toggle') return toggleUser(env, me, body);
   if (method === 'POST' && path === 'role') return toggleRole(env, me, body);
 
-  fail(404, '找不到這個功能');
+  fail(404, '找不到这个功能');
 }
 
-// ---------------------------------------------------------------- 帳號
+// ---------------------------------------------------------------- 账号
 async function setup(env, body) {
-  if (!env.SETUP_TOKEN) fail(403, '伺服器未開放初始化');
-  if (!safeEqual(String(body.token ?? ''), env.SETUP_TOKEN)) fail(403, '初始化金鑰錯誤');
+  if (!env.SETUP_TOKEN) fail(403, '服务器未开放初始化');
+  if (!safeEqual(String(body.token ?? ''), env.SETUP_TOKEN)) fail(403, '初始化密钥错误');
   const name = userName(body.name);
-  if (!name) fail(400, '帳號只能用 2–32 個英文、數字或 . _ -');
-  if (String(body.pw ?? '').length < MIN_PW) fail(400, `密碼至少 ${MIN_PW} 個字`);
+  if (!name) fail(400, '账号只能用 2–32 个英文、数字或 . _ -');
+  if (String(body.pw ?? '').length < MIN_PW) fail(400, `密码至少 ${MIN_PW} 个字`);
   const hash = await hashPassword(body.pw);
-  // 只有在完全沒有使用者時才能建立第一個管理員
+  // 只有在完全没有用户时才能创建第一个管理员
   const r = await env.DB.prepare(
     `INSERT INTO users (name, pw_hash, admin, must, created_at)
      SELECT ?, ?, 1, 0, ? WHERE NOT EXISTS (SELECT 1 FROM users)`
   ).bind(name, hash, Date.now()).run();
-  if (!r.meta.changes) fail(409, '已經初始化過了');
+  if (!r.meta.changes) fail(409, '已经初始化过了');
   return json({ ok: true }, 200, { 'set-cookie': await newSession(env, name) });
 }
 
@@ -232,9 +232,9 @@ async function login(req, env, body) {
   const now = Date.now();
   const ip = req.headers.get('cf-connecting-ip') || 'local';
 
-  // IP 節流
+  // IP 节流
   const att = await env.DB.prepare('SELECT n, reset_at FROM login_attempts WHERE ip = ?').bind(ip).first();
-  if (att && att.reset_at > now && att.n >= IP_MAX_TRIES) fail(429, '嘗試次數過多，請 15 分鐘後再試');
+  if (att && att.reset_at > now && att.n >= IP_MAX_TRIES) fail(429, '尝试次数过多，请 15 分钟后再试');
   await env.DB.prepare(
     `INSERT INTO login_attempts (ip, n, reset_at) VALUES (?, 1, ?)
      ON CONFLICT(ip) DO UPDATE SET
@@ -249,9 +249,9 @@ async function login(req, env, body) {
 
   if (user && user.locked_until > now) {
     const min = Math.ceil((user.locked_until - now) / 60000);
-    fail(429, `密碼錯誤次數過多，請 ${min} 分鐘後再試`);
+    fail(429, `密码错误次数过多，请 ${min} 分钟后再试`);
   }
-  // 帳號不存在時也做一次雜湊，避免用回應時間猜帳號
+  // 账号不存在时也做一次哈希，避免用响应时间猜账号
   const ok = await verifyPassword(pw, user ? user.pw_hash : DUMMY_HASH) && !!user;
   if (!ok) {
     if (user) {
@@ -259,23 +259,23 @@ async function login(req, env, body) {
       await env.DB.prepare('UPDATE users SET failed = ?, locked_until = ? WHERE name = ?')
         .bind(failed >= USER_MAX_FAILS ? 0 : failed, failed >= USER_MAX_FAILS ? now + USER_LOCK_MS : 0, name).run();
     }
-    fail(401, '帳號或密碼錯誤');
+    fail(401, '账号或密码错误');
   }
-  if (user.off) fail(403, '此帳號已停用，請聯絡管理員');
+  if (user.off) fail(403, '此账号已停用，请联系管理员');
   await env.DB.prepare('UPDATE users SET failed = 0, locked_until = 0 WHERE name = ?').bind(name).run();
   return json({ ok: true }, 200, { 'set-cookie': await newSession(env, name) });
 }
 
 async function changePassword(req, env, me, body) {
   const pw = String(body.pw ?? '');
-  if (pw.length < MIN_PW) fail(400, `新密碼至少 ${MIN_PW} 個字`);
-  if (pw === body.old) fail(400, '新密碼不能和目前密碼相同');
+  if (pw.length < MIN_PW) fail(400, `新密码至少 ${MIN_PW} 个字`);
+  if (pw === body.old) fail(400, '新密码不能和目前密码相同');
   const row = await env.DB.prepare('SELECT pw_hash FROM users WHERE name = ?').bind(me.name).first();
-  if (!await verifyPassword(String(body.old ?? ''), row.pw_hash)) fail(400, '目前密碼不正確');
+  if (!await verifyPassword(String(body.old ?? ''), row.pw_hash)) fail(400, '目前密码不正确');
   const token = readCookie(req);
   await env.DB.batch([
     env.DB.prepare('UPDATE users SET pw_hash = ?, must = 0 WHERE name = ?').bind(await hashPassword(pw), me.name),
-    // 登出其他裝置，只保留目前這個
+    // 登出其他设备，只保留目前这个
     env.DB.prepare('DELETE FROM sessions WHERE name = ? AND token_hash != ?').bind(me.name, await sha256(token)),
   ]);
   return json({ ok: true });
@@ -283,21 +283,21 @@ async function changePassword(req, env, me, body) {
 
 async function targetUser(env, me, body) {
   const name = userName(body.name);
-  if (!name) fail(400, '帳號格式錯誤');
-  if (name === me.name) fail(400, '不能對自己的帳號做這個操作');
+  if (!name) fail(400, '账号格式错误');
+  if (name === me.name) fail(400, '不能对自己的账号做这个操作');
   const u = await env.DB.prepare('SELECT name, admin, off FROM users WHERE name = ?').bind(name).first();
-  if (!u) fail(404, '找不到這個帳號');
+  if (!u) fail(404, '找不到这个账号');
   return u;
 }
 
 async function addUser(env, me, body) {
   const name = userName(body.name);
-  if (!name) fail(400, '帳號只能用 2–32 個英文、數字或 . _ -');
+  if (!name) fail(400, '账号只能用 2–32 个英文、数字或 . _ -');
   const temp = tempPassword();
   const r = await env.DB.prepare(
     'INSERT INTO users (name, pw_hash, must, created_at) VALUES (?, ?, 1, ?) ON CONFLICT(name) DO NOTHING'
   ).bind(name, await hashPassword(temp), Date.now()).run();
-  if (!r.meta.changes) fail(409, '這個帳號已經存在');
+  if (!r.meta.changes) fail(409, '这个账号已经存在');
   await log(env, me.name, 'user_add', { target: name });
   return json({ temp });
 }
@@ -331,10 +331,10 @@ async function toggleRole(env, me, body) {
   return json({ admin: !u.admin });
 }
 
-// ---------------------------------------------------------------- 站點
+// ---------------------------------------------------------------- 站点
 async function getSite(env, raw) {
   const site = normalizeSite(raw);
-  if (!site) fail(400, '站點名稱只能用英文、數字或 . _ -');
+  if (!site) fail(400, '站点名称只能用英文、数字或 . _ -');
   const row = await env.DB.prepare(
     'SELECT account, url, note, updated_at, updated_by FROM sites WHERE site = ?').bind(site).first();
   const d = deriveSite(site);
@@ -352,30 +352,30 @@ async function getSite(env, raw) {
 
 async function reveal(env, me, body) {
   const site = normalizeSite(body.site);
-  if (!site) fail(400, '站點名稱格式錯誤');
+  if (!site) fail(400, '站点名称格式错误');
   const row = await env.DB.prepare('SELECT pw_enc FROM sites WHERE site = ?').bind(site).first();
-  if (!row) fail(404, '這個站點尚未收錄');
+  if (!row) fail(404, '这个站点尚未收录');
   await log(env, me.name, 'view', { site });
   return json({ pw: await open(env, row.pw_enc) });
 }
 
 const httpsUrl = s => {
   if (!s) return null;
-  try { const u = new URL(s); return u.protocol === 'https:' ? u.href : fail(400, '網址必須是 https://'); }
-  catch (e) { if (e instanceof HttpError) throw e; fail(400, '網址格式錯誤'); }
+  try { const u = new URL(s); return u.protocol === 'https:' ? u.href : fail(400, '网址必须是 https://'); }
+  catch (e) { if (e instanceof HttpError) throw e; fail(400, '网址格式错误'); }
 };
 
 async function saveSite(env, me, body) {
   const site = normalizeSite(body.site);
-  if (!site) fail(400, '站點名稱只能用英文、數字或 . _ -');
+  if (!site) fail(400, '站点名称只能用英文、数字或 . _ -');
   const pw = body.pw == null ? null : String(body.pw).replace(/\s/g, '');
-  if (pw !== null && pw.length > 200) fail(400, '密碼太長');
+  if (pw !== null && pw.length > 200) fail(400, '密码太长');
   const account = body.account == null ? undefined : String(body.account).trim().slice(0, 100) || null;
   const url = body.url == null ? undefined : httpsUrl(String(body.url).trim());
   const note = body.note == null ? undefined : String(body.note).trim().slice(0, 500) || null;
 
   const row = await env.DB.prepare('SELECT pw_enc, account, url, note FROM sites WHERE site = ?').bind(site).first();
-  if (!row && !pw) fail(400, '新增站點時請填寫密碼');
+  if (!row && !pw) fail(400, '新增站点时请填写密码');
 
   const oldPw = row ? await open(env, row.pw_enc) : null;
   const pwChanged = !!pw && pw !== oldPw;
@@ -405,13 +405,13 @@ async function saveSite(env, me, body) {
 async function deleteSite(env, me, body) {
   const site = normalizeSite(body.site);
   const row = site && await env.DB.prepare('SELECT pw_enc FROM sites WHERE site = ?').bind(site).first();
-  if (!row) fail(404, '這個站點尚未收錄');
+  if (!row) fail(404, '这个站点尚未收录');
   await env.DB.prepare('DELETE FROM sites WHERE site = ?').bind(site).run();
   await log(env, me.name, 'delete', { site, old_enc: row.pw_enc });
   return json({ ok: true });
 }
 
-// ---------------------------------------------------------------- 紀錄查詢
+// ---------------------------------------------------------------- 记录查询
 const CHANGE_ACTIONS = ['create', 'update', 'info', 'delete'];
 const USER_ACTIONS = ['user_add', 'user_reset', 'user_toggle', 'user_role'];
 
@@ -422,7 +422,7 @@ async function listLogs(env, me, q) {
   const before = Number(q.get('before'));
   if (before > 0) { where.push('id < ?'); args.push(before); }
 
-  // 一般員工只看得到站點變更；管理員可另外看查看紀錄與帳號管理紀錄
+  // 一般员工只看得到站点变更；管理员可另外看查看记录与账号管理记录
   let kinds = CHANGE_ACTIONS;
   if (me.admin && q.get('type') === 'view') kinds = ['view'];
   if (me.admin && q.get('type') === 'user') kinds = USER_ACTIONS;
@@ -447,6 +447,6 @@ async function listLogs(env, me, q) {
 
 async function logDetail(env, body) {
   const row = await env.DB.prepare('SELECT old_enc, new_enc FROM logs WHERE id = ?').bind(Number(body.id)).first();
-  if (!row) fail(404, '找不到這筆紀錄');
+  if (!row) fail(404, '找不到这笔记录');
   return json({ old: await open(env, row.old_enc), new: await open(env, row.new_enc) });
 }

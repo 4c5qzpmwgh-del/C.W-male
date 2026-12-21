@@ -1,6 +1,6 @@
-// 站點名稱 → 後台網址 / 登入帳號 的推算規則。
-// 規則與原站相同：dsgnb91 以後的站點直接用站點名當帳號，其他站點加上 zf349 前綴。
-// 若某個站點不符合規則，可在頁面「進階設定」裡個別覆寫帳號與網址。
+// 站点名称 → 后台网址 / 登录账号 的推算规则。
+// 规则与原站相同：dsgnb91 以后的站点直接用站点名当账号，其他站点加上 zf349 前缀。
+// 若某个站点不符合规则，可在页面「高级设置」里个别覆盖账号与网址。
 
 export const LOGIN_URL = 'https://www.pg-bo.net/#/login?code=';
 
@@ -11,7 +11,7 @@ export function deriveSite(site) {
   return { account, url: LOGIN_URL + encodeURIComponent(account) };
 }
 
-// 站點名稱：去掉空白、轉小寫，只允許英數與 . _ -
+// 站点名称：去掉空白、转小写，只允许英数与 . _ -
 export function normalizeSite(raw) {
   const s = String(raw ?? '').replace(/\s/g, '').toLowerCase();
   return /^[a-z0-9._-]{1,64}$/.test(s) ? s : null;
